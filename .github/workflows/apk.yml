@@ -10,6 +10,16 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: |
+          if [ ! -f index.html ]; then
+            z=$(find . -name 'astrion*.zip' | head -1)
+            if [ -n "$z" ]; then unzip -o -q "$z" -d /tmp/src; else cp -r . /tmp/src; fi
+            f=$(find /tmp/src -name supabase-function.ts | head -1)
+            if [ -z "$f" ]; then echo "File ASTRION belum di-upload"; exit 1; fi
+            d=$(dirname "$f")
+            cp "$d/index.html" "$d/app.js" "$d/logo.png" "$d/package.json" "$d/capacitor.config.json" .
+            [ -f config.js ] || cp "$d/config.js" .
+          fi
+          rm -rf android capacitor.config.ts
           mkdir -p www assets
           cp index.html app.js config.js logo.png www/
           cp logo.png assets/logo.png
